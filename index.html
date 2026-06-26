@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 技术洞见 | 交互式知识图谱</title>
+  <meta name="description" content="从 4 个真实 AI 项目中提炼的工程实战精华，涵盖 Prompt 工程、Agent 架构、工作流设计等领域，以交互式思维导图呈现。">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Noise texture overlay -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a href="/" class="site-logo" aria-label="AI 技术洞见">
+          <span class="logo-icon" aria-hidden="true">🧠</span>
+          <span>AI 技术洞见</span>
+        </a>
+
+        <div class="search-container">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="search-input" id="searchInput" placeholder="搜索知识点..." autocomplete="off">
+        </div>
+
+        <div class="view-switcher" id="viewSwitcher">
+          <button class="view-btn active" data-view="board" title="看板视图">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button class="view-btn" data-view="mindmap" title="脑图视图">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M5.6 18.4l4.2-4.2M14.2 9.8l4.2-4.2"/></svg>
+          </button>
+          <a href="/docs.html" class="view-btn" title="文档视图" style="text-decoration:none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </a>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <!-- Filters injected by JS -->
+        </div>
+      </nav>
+    </header>
+
+    <main class="content-wrapper">
+      <!-- Hero -->
+      <section class="hero" aria-label="简介">
+        <div class="hero-eyebrow">
+          <span class="pulse-dot"></span>
+          源自 4 个实战项目
+        </div>
+        <h1>AI 技术 <span class="italic-accent">洞见</span></h1>
+        <p class="subtitle">从真实 AI 项目中提炼的实战工程精华，以交互式知识图谱呈现，配备 AI 智能问答助手。</p>
+        <div class="stat-bar">
+          <div class="stat-item animate-in animate-delay-1">
+            <div class="stat-value" id="statTopics">7</div>
+            <div class="stat-label">主题</div>
+          </div>
+          <div class="stat-item animate-in animate-delay-2">
+            <div class="stat-value" id="statInsights">37</div>
+            <div class="stat-label">洞见</div>
+          </div>
+          <div class="stat-item animate-in animate-delay-3">
+            <div class="stat-value" id="statProjects">4</div>
+            <div class="stat-label">项目</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mindmapContainer" class="mindmap-container" style="display:none;" aria-label="交互式思维导图">
+        <!-- SVG mindmap rendered by mindmap.js -->
+      </section>
+
+      <!-- Branches Grid -->
+      <section id="branchesGrid" class="branches-grid" aria-label="Knowledge branches">
+        <!-- Cards injected by JS -->
+      </section>
+
+      <!-- No results message -->
+      <div id="noResults" class="no-results" style="display:none;">
+        <div class="no-results-icon">🔍</div>
+        <div class="no-results-text">未找到匹配的知识点</div>
+        <div class="no-results-hint">试试其他关键词，或清除过滤条件</div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <nav class="footer-links" aria-label="Source projects">
+          <span class="footer-link">AI 编码实战</span>
+          <span class="footer-link">快速构建应用</span>
+          <span class="footer-link">项目模板</span>
+          <span class="footer-link">像素级还原</span>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail-overlay" id="detailOverlay"></div>
+  <aside class="detail-panel" id="detailPanel" role="dialog" aria-label="Insight detail">
+    <div class="detail-close">
+      <button class="close-btn" id="closePanel">
+        <svg width="14" height="14" viewBox="0 0 15 15" fill="none">
+          <path d="M6.85355 3.14645C7.04882 3.34171 7.04882 3.65829 6.85355 3.85355L3.70711 7H12.5C12.7761 7 13 7.22386 13 7.5C13 7.77614 12.7761 8 12.5 8H3.70711L6.85355 11.1464C7.04882 11.3417 7.04882 11.6583 6.85355 11.8536C6.65829 12.0488 6.34171 12.0488 6.14645 11.8536L2.14645 7.85355C1.95118 7.65829 1.95118 7.34171 2.14645 7.14645L6.14645 3.14645C6.34171 2.95118 6.65829 2.95118 6.85355 3.14645Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/>
+        </svg>
+        返回
+      </button>
+      <span class="detail-accent-tag" id="detailAccentTag"></span>
+    </div>
+    <div class="detail-body" id="detailBody">
+      <!-- Content injected by JS -->
+    </div>
+  </aside>
+
+  <!-- AI Copilot -->
+  <button class="copilot-fab" id="copilotFab" aria-label="Open AI Copilot">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a7 7 0 0 1 7 7c0 3-2 5.5-4 7l-3 3-3-3c-2-1.5-4-4-4-7a7 7 0 0 1 7-7z"/>
+      <circle cx="12" cy="9" r="2"/>
+    </svg>
+    <span class="fab-label">AI</span>
+  </button>
+
+  <aside class="copilot-panel" id="copilotPanel" aria-label="AI Copilot">
+    <div class="copilot-header">
+      <div class="copilot-title">
+        <span class="copilot-icon">🤖</span>
+        <span>AI 助手</span>
+      </div>
+      <button class="copilot-close" id="copilotClose">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="copilot-context-bar" id="copilotContext" style="display:none;">
+      <span class="context-dot"></span>
+      <span class="context-label" id="copilotContextLabel">—</span>
+      <button class="context-clear" id="copilotContextClear" title="清除上下文">×</button>
+    </div>
+    <div class="copilot-messages" id="copilotMessages">
+      <div class="copilot-welcome">
+        <div class="welcome-icon">✨</div>
+        <div class="welcome-title">有什么想问的？</div>
+        <div class="welcome-subtitle">我可以帮你深入理解 AI 工程概念，或针对任意知识节点进行深度解读。</div>
+      </div>
+    </div>
+    <div class="copilot-input-area">
+      <textarea class="copilot-input" id="copilotInput" placeholder="问一下 AI 技术相关的问题..." rows="1"></textarea>
+      <button class="copilot-send" id="copilotSend">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <script src="js/data.js"></script>
+  <script src="js/mindmap.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
